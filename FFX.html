@@ -850,7 +850,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v6</b></p>
+    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v7</b></p>
   </div>
 </footer>
 
@@ -2152,27 +2152,32 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
    '.tbp-num{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:17px;font-weight:800}'+
    '.tbp-copy{background:#e2136e;color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit}'+
    '.tbp-trx{width:100%;height:54px;padding:0 16px;border-radius:14px;border:1.5px solid #f9a8d4;font-size:16px;font-family:inherit;margin:10px 0}'+
-   '.tbp-verify{width:100%;height:54px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}';
+   '.tbp-verify{width:100%;height:54px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}'+'.tbp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}'+'.tbp-box{flex-direction:column;justify-content:center;text-align:center;margin-bottom:0;padding:22px 10px;font-size:18px}'+'.tbp-box .tbp-badge{width:64px;height:64px;font-size:15px;border-radius:18px}'+'.tbp-opt.sel{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.25)}'+'.tbp-paybtn{width:100%;height:58px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}';
   document.head.appendChild(css);
 
   var ov=document.createElement('div'); ov.id='tbPay';
   ov.innerHTML=
-   '<div class="tbp-head"><button type="button" class="tbp-back" id="tbPayBack">← ফিরে যাও</button><span>Auto payment</span></div>'+
+   '<div class="tbp-head"><button type="button" class="tbp-back" id="tbPayBack">← ফিরে যাও</button><span>Topper Business</span></div>'+
    '<div class="tbp-wrap">'+
      '<div class="tbp-sum" id="tbPaySum"></div>'+
      '<div id="tbPayOpts">'+
-       '<button type="button" class="tbp-opt" data-method="bKash"><span class="tbp-badge" style="background:#e2136e">bKash</span>bKash</button>'+
-       '<button type="button" class="tbp-opt" data-method="Nagad"><span class="tbp-badge" style="background:#f97316">নগদ</span>Nagad</button>'+
+       '<div class="tbp-grid">'+
+       '<button type="button" class="tbp-opt tbp-box" data-method="bKash"><span class="tbp-badge" style="background:#e2136e">bKash</span>bKash</button>'+
+       '<button type="button" class="tbp-opt tbp-box" data-method="Nagad"><span class="tbp-badge" style="background:#f97316">নগদ</span>Nagad</button>'+
+       '</div>'+
        '<button type="button" class="tbp-opt" data-method="Rocket"><span class="tbp-badge" style="background:#7c3aed">রকেট</span>Rocket</button>'+
        '<button type="button" class="tbp-opt" data-method="Wallet"><span class="tbp-badge" style="background:#f59e0b">ওয়ালেট</span>Wallet (ব্যালেন্স ৳0)</button>'+
+       '<button type="button" class="tbp-paybtn" id="tbPayBtn">Pay ৳0 BDT</button>'+
      '</div>'+
      '<div id="tbPink"></div>'+
    '</div>';
   document.body.appendChild(ov);
 
   var pop=document.createElement('div'); pop.id='tbPopup';
-  pop.innerHTML='<div class="tbp-card"><h3>পেমেন্ট অপশন নির্বাচন করুন</h3>'+
+  pop.innerHTML='<div class="tbp-card"><h3>Select Payment Option</h3>'+
     '<button type="button" class="tbp-bigbtn" id="tbSendBtn"></button>'+
+    '<button type="button" class="tbp-ghost" id="tbLiveBtn"></button>'+
+    '<p id="tbLiveMsg" style="display:none;line-height:1.8;margin:6px 0 12px"></p>'+
     '<button type="button" class="tbp-ghost" id="tbPopClose">বন্ধ করো</button></div>';
   document.body.appendChild(pop);
 
@@ -2187,9 +2192,11 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
   var ctx=null, method='', methodNum='';
   var DIAL={bKash:'*247#',Nagad:'*167#',Rocket:'*322#'};
   function openPay(c){
-    ctx=c; method='';
+    ctx=c; method='bKash'; methodNum='';
     $('tbPink').className=''; $('tbPink').innerHTML='';
     $('tbPayOpts').style.display='block';
+    ov.querySelectorAll('.tbp-opt').forEach(function(b){b.classList.toggle('sel',b.dataset.method==='bKash')});
+    $('tbPayBtn').textContent='Pay ৳'+c.price+' BDT';
     $('tbPaySum').innerHTML='প্যাক: <b>'+esc(c.pack)+'</b><br>UID: <b>'+esc(c.uid)+'</b>'+
       (c.playerName?'<br>নাম: <b>'+esc(c.playerName)+'</b>':'')+
       '<br>টাকা: <span class="tbp-amt">৳'+esc(c.price)+'</span>';
@@ -2200,23 +2207,37 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
   $('tbPayBack').onclick=closePay;
   $('tbPopClose').onclick=function(){pop.classList.remove('show')};
 
+  function openPop(){
+    $('tbSendBtn').textContent=method+' Personal';
+    $('tbSendBtn').style.background=method==='Nagad'?'#f97316':(method==='Rocket'?'#7c3aed':'#e2136e');
+    $('tbLiveBtn').textContent=method+' Payment Live';
+    $('tbLiveMsg').style.display='none'; $('tbLiveMsg').textContent='';
+    pop.classList.add('show');
+  }
   ov.querySelectorAll('.tbp-opt').forEach(function(b){
     b.onclick=function(){
       method=b.dataset.method;
       var po=(window.__tbSettings&&window.__tbSettings.payOptions)||{};
       methodNum=(po[method]&&po[method].number)||'';
-      if(method==='Wallet'){toast('ওয়ালেটে টাকা নেই (৳0)। bKash/Nagad/Rocket-এ পেমেন্ট করো।');return;}
-      $('tbSendBtn').textContent=method+' সেন্ড মানি';
-      $('tbSendBtn').style.background=method==='Nagad'?'#f97316':(method==='Rocket'?'#7c3aed':'#e2136e');
-      pop.classList.add('show');
+      ov.querySelectorAll('.tbp-opt').forEach(function(x){x.classList.toggle('sel',x===b)});
     };
   });
+  $('tbPayBtn').onclick=function(){
+    if(!method) method='bKash';
+    if(method==='Wallet'){toast('ওয়ালেটে টাকা নেই (৳0)। bKash/Nagad/Rocket-এ পেমেন্ট করো।');return;}
+    openPop();
+  };
+  $('tbLiveBtn').onclick=function(){
+    var m=$('tbLiveMsg');
+    m.textContent=method+' Payment Live এখনো চালু হয়নি — এর জন্য মার্চেন্ট অ্যাকাউন্ট লাগে। শীঘ্রই আসছে। এখন '+method+' Personal-এ Send Money করে TrxID বসাও।';
+    m.style.display='block';
+  };
   $('tbSendBtn').onclick=function(){
     pop.classList.remove('show');
     var n=methodNum?[methodNum,nums()[1]]:nums();
     var pink=$('tbPink');
     pink.innerHTML=
-      '<h3 style="color:#be185d;margin-bottom:8px">'+esc(method)+' সেন্ড মানি</h3>'+
+      '<h3 style="color:#be185d;margin-bottom:8px">'+esc(method)+' Personal — Send Money</h3>'+
       '<p>টাকা পাঠাও: <span class="tbp-amt">৳'+esc(ctx.price)+'</span></p>'+
       '<p style="margin-top:8px;line-height:1.8">'+(DIAL[method]?esc(DIAL[method])+' ডায়াল করে ':'')+'<b>Send Money</b> বেছে নিচের নম্বরে <b>৳'+esc(ctx.price)+'</b> পাঠাও। নিজের PIN শুধু নিজের অ্যাপে দাও।</p>'+
       '<div class="tbp-num"><span>'+esc(n[0])+'</span><button type="button" class="tbp-copy" data-copy="'+esc(n[0])+'">কপি</button></div>'+
@@ -2241,9 +2262,7 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
 
   window.__tbPayMethod=function(m,num){
     method=m; methodNum=num||'';
-    $('tbSendBtn').textContent=m+' সেন্ড মানি';
-    $('tbSendBtn').style.background='#e2136e';
-    pop.classList.add('show');
+    openPop();
   };
   function verify(){
     var trx=($('tbTrx').value||'').trim().toUpperCase();
