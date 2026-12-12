@@ -751,6 +751,45 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
       <div class="pv-head"><span class="n">💰</span><h2>Add Money অনুরোধ</h2></div>
       <div class="pv-body" id="admAddMoney">লোড হচ্ছে...</div>
     </section>
+
+    <section class="pv-box">
+      <div class="pv-head"><span class="n">➕</span><h2>প্যাক যোগ করো</h2></div>
+      <div class="pv-body">
+        <label class="lbl" for="admNewPackName">প্যাকের নাম</label>
+        <input class="inp" id="admNewPackName" type="text" autocomplete="off" placeholder="যেমন: 500 Diamond">
+        <label class="lbl" for="admNewPackPrice" style="margin-top:10px">দাম (টাকা)</label>
+        <input class="inp" id="admNewPackPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="যেমন: 500">
+        <label class="lbl" for="admNewPackCat" style="margin-top:10px">কোন কার্ডে থাকবে</label>
+        <select class="inp" id="admNewPackCat">
+          <option value="uid-topup">UID Topup (BD)</option>
+          <option value="ff-likes">FF Likes</option>
+          <option value="weekly-monthly">Weekly/Monthly</option>
+          <option value="weekly-lite">Weekly Lite</option>
+          <option value="level-up-pass">Level Up Pass</option>
+          <option value="indonesia-server">Indonesia Server</option>
+        </select>
+        <button class="btn login" type="button" id="admAddPackBtn">প্যাক যোগ করো</button>
+      </div>
+    </section>
+    <section class="pv-box">
+      <div class="pv-head"><span class="n">🧩</span><h2>আমার যোগ করা প্যাক</h2></div>
+      <div class="pv-body" id="admCustomPacks">কোনো প্যাক যোগ করা হয়নি।</div>
+    </section>
+    <section class="pv-box">
+      <div class="pv-head"><span class="n">💳</span><h2>পেমেন্ট অপশন</h2></div>
+      <div class="pv-body" id="admPayOpts"></div>
+    </section>
+    <section class="pv-box">
+      <div class="pv-head"><span class="n">➕</span><h2>নতুন পেমেন্ট যোগ করো</h2></div>
+      <div class="pv-body">
+        <label class="lbl" for="admNewPayName">পেমেন্টের নাম</label>
+        <input class="inp" id="admNewPayName" type="text" autocomplete="off" placeholder="যেমন: Upay">
+        <label class="lbl" for="admNewPayNum" style="margin-top:10px">নম্বর</label>
+        <input class="inp" id="admNewPayNum" type="text" inputmode="numeric" autocomplete="off" placeholder="11 অঙ্কের নম্বর">
+        <button class="btn login" type="button" id="admAddPayBtn">পেমেন্ট যোগ করো</button>
+        <div id="admCustomPays" style="margin-top:12px"></div>
+      </div>
+    </section>
     <section class="pv-box">
       <div class="pv-head"><span class="n">💎</span><h2>সব প্যাকের দাম ও নাম</h2></div>
       <div class="pv-body" id="admPacks"></div>
@@ -811,7 +850,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v4</b></p>
+    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v6</b></p>
   </div>
 </footer>
 
@@ -1352,7 +1391,7 @@ if (window.location.protocol.indexOf('http') === 0) {
   var buy=document.getElementById('buyBtn'), warn=document.getElementById('loginWarn');
   function upd(){
     document.getElementById('needAmt').textContent=sel.price;
-    if(isLoggedIn){warn.style.display='none';buy.textContent='অর্ডার করুন';buy.href='#';}
+    if(isLoggedIn){warn.style.display='none';buy.textContent='Buy Now';buy.href='#';}
     else{warn.style.display='flex';buy.textContent='Login';buy.href=LOGIN_URL;}
   }
   document.querySelectorAll('#pkGrid .pk').forEach(function(b){
@@ -1638,12 +1677,12 @@ function __validTrx(t){
   if(kb.indexOf(t)>-1)return false;
   return true;
 }
-window.__submitOrder=function(pack,price,pay,uid,trx,toast){
+window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
   trx=(trx||'').trim().toUpperCase();
-  if(!__validTrx(trx)){toast('সঠিক ১০ অক্ষরের ট্রানজেকশন আইডি দিন');return;}
+  if(!__validTrx(trx)){toast('সঠিক ১০ অক্ষরের ট্রানজেকশন আইডি দিন');return false;}
   var local=[]; try{local=JSON.parse(localStorage.getItem('tbOrders')||'[]')}catch(e){}
-  if(local.some(function(o){return o.trxId===trx})){toast('এই ট্রানজেকশন আইডি আগেই ব্যবহার হয়েছে');return;}
-  var order={site:'Topper Business',pack:pack,price:price,pay:pay,uid:uid,trxId:trx,status:'পেন্ডিং',date:new Date().toISOString()};
+  if(local.some(function(o){return o.trxId===trx})){toast('এই ট্রানজেকশন আইডি আগেই ব্যবহার হয়েছে');return false;}
+  var order={site:'Topper Business',pack:pack,price:price,pay:pay,uid:uid,playerName:playerName||'',trxId:trx,status:'পেন্ডিং',date:new Date().toISOString()};
   local.unshift(order); try{localStorage.setItem('tbOrders',JSON.stringify(local.slice(0,20)))}catch(e){}
   __initFb().then(function(ok){
     if(ok&&__db){__db.ref('shoppingTopperOrders').push(order).then(function(){
@@ -1651,6 +1690,7 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast){
     }).catch(function(){toast('অর্ডার এই ফোনে সেভ হয়েছে, WhatsApp-এ TrxID পাঠাও।');});}
     else toast('অর্ডার এই ফোনে সেভ হয়েছে, WhatsApp-এ TrxID পাঠাও।');
   });
+  return true;
 };
 </script>
 <script>
@@ -1996,6 +2036,481 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast){
     if(GEN[key]||key==='ff-likes'||key==='uid-topup'||key==='admin') show(key);
     else if(!key) show('');
   });
+})();
+</script>
+
+<script>
+// v5: UID player-name check (AuraFFX) + Shopping Topup-style Auto payment page
+(function(){
+  function $(id){return document.getElementById(id)}
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(m){ if(window.__tbToast) window.__tbToast(m); }
+  function nums(){var st=window.__tbSettings||{};return [st.payNum1||'01301193665',st.payNum2||'01767715537']}
+
+  // ---- hide old inline TrxID boxes (payment now on Auto payment page) ----
+  ['trxInp','uidTrxInp','genTrx'].forEach(function(id){
+    var el=$(id); if(el){var box=el.closest('.pv-body'); if(box) box.style.display='none';}
+  });
+
+  // ---- UID name check ----
+  var state={uid:'',name:'',level:'',status:'idle'}; // idle|loading|ok|err
+  window.__tbUidState=state;
+  function parseProfile(d){
+    if(!d) return null;
+    if(d.all_fields && d.all_fields.length){
+      var af={};
+      if(Array.isArray(d.all_fields)) d.all_fields.forEach(function(f){if(f&&f.key&&f.value!=='None')af[f.key]=f.value});
+      else af=d.all_fields;
+      var an=af.nickname||af.name;
+      if(an) return {name:an,level:af.level};
+    }
+    var b=d.basicinfo||d.basicInfo||d.data||d;
+    var name=b.nickname||b.name||b.player_name;
+    if(name) return {name:name,level:b.level};
+    return null;
+  }
+  window.__tbCheckUid=function(uid,pn){
+    uid=String(uid||'').trim();
+    if(uid.length<6){
+      state.uid=uid;state.name='';state.status='err';
+      if(pn){pn.className='pname err';pn.innerHTML='সঠিক প্লেয়ার আইডি দিন';}
+      return Promise.resolve(false);
+    }
+    if(state.uid===uid&&state.status==='ok'&&state.name){
+      if(pn){pn.className='pname ok';pn.innerHTML='নাম: '+esc(state.name)+(state.level?' (Level '+esc(state.level)+')':'');}
+      return Promise.resolve(true);
+    }
+    state.uid=uid;state.name='';state.level='';state.status='loading';
+    if(pn){pn.className='pname';pn.style.display='flex';pn.innerHTML='নাম খুঁজছি... একটু দাঁড়াও';}
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},70000):null;
+    return fetch('https://auraffxserverinfocheckerapi.onrender.com/api/player?uid='+encodeURIComponent(uid),
+      {headers:{'Accept':'application/json'},signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(timer)clearTimeout(timer);return r.json()})
+      .then(function(d){
+        var pr=parseProfile(d);
+        if(state.uid!==uid) return false;
+        if(pr&&pr.name){
+          state.name=pr.name;state.level=pr.level||'';state.status='ok';
+          if(pn){pn.className='pname ok';pn.innerHTML='নাম: '+esc(pr.name)+(pr.level?' (Level '+esc(pr.level)+')':'');}
+          return true;
+        }
+        state.status='err';
+        if(pn){pn.className='pname err';pn.innerHTML='নাম পাওয়া যায়নি, UID ঠিক আছে কিনা দেখো';}
+        return false;
+      })
+      .catch(function(){
+        if(timer)clearTimeout(timer);
+        if(state.uid!==uid) return false;
+        state.status='err';
+        if(pn){pn.className='pname err';pn.innerHTML='নাম পাওয়া যায়নি, UID ঠিক আছে কিনা দেখো। আবার চেষ্টা করো।';}
+        return false;
+      });
+  };
+  var views=[
+    {view:'ffView',inp:'uid',pn:'pname',chk:'chkBtn',buy:'buyBtn'},
+    {view:'uidView',inp:'uidInp',pn:'uidPname',chk:'uidChk',buy:'uidBuy'},
+    {view:'genView',inp:'genUid',pn:'genPname',chk:'genChk',buy:'genBuy'}
+  ];
+  views.forEach(function(v){
+    var inp=$(v.inp),pn=$(v.pn),timer=null;
+    if(inp) inp.addEventListener('input',function(){
+      inp.value=inp.value.replace(/\D/g,'');
+      if(state.uid!==inp.value.trim()){state.name='';state.status='idle';}
+      if(pn){pn.className='pname';pn.style.display='none';}
+      clearTimeout(timer);
+      var val=inp.value.trim();
+      if(val.length>=6) timer=setTimeout(function(){window.__tbCheckUid(val,pn)},800);
+    });
+    var chk=$(v.chk);
+    if(chk) chk.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+      window.__tbCheckUid(inp?inp.value:'',pn);
+    },true);
+  });
+
+  // ---- Auto payment overlay ----
+  var css=document.createElement('style');
+  css.textContent=
+   '#tbPay{position:fixed;inset:0;z-index:200;background:#f4f6fb;overflow:auto;display:none}'+
+   '#tbPay.show{display:block}'+
+   '.tbp-head{position:sticky;top:0;background:#6d28d9;color:#fff;padding:16px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}'+
+   '.tbp-back{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit}'+
+   '.tbp-wrap{max-width:520px;margin:0 auto;padding:16px}'+
+   '.tbp-sum{background:#fff;border-radius:16px;padding:14px;margin-bottom:14px;font-size:15px;line-height:1.8;box-shadow:0 4px 16px rgba(20,40,90,.08)}'+
+   '.tbp-amt{font-size:22px;font-weight:800;color:#6d28d9}'+
+   '.tbp-opt{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;margin-bottom:12px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;text-align:left}'+
+   '.tbp-badge{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0;text-align:center}'+
+   '#tbPopup,#tbWarn{position:fixed;inset:0;z-index:210;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px}'+
+   '#tbPopup.show,#tbWarn.show{display:flex}'+
+   '.tbp-card{background:#fff;border-radius:20px;padding:20px;width:min(100%,420px);text-align:center}'+
+   '.tbp-card h3{margin-bottom:16px;font-size:18px}'+
+   '.tbp-bigbtn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#e2136e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:10px}'+
+   '.tbp-ghost{display:block;width:100%;padding:13px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px}'+
+   '#tbPink{display:none;background:#fff0f6;border:2px solid #f9a8d4;border-radius:20px;padding:18px}'+
+   '#tbPink.show{display:block}'+
+   '.tbp-num{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:17px;font-weight:800}'+
+   '.tbp-copy{background:#e2136e;color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit}'+
+   '.tbp-trx{width:100%;height:54px;padding:0 16px;border-radius:14px;border:1.5px solid #f9a8d4;font-size:16px;font-family:inherit;margin:10px 0}'+
+   '.tbp-verify{width:100%;height:54px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}';
+  document.head.appendChild(css);
+
+  var ov=document.createElement('div'); ov.id='tbPay';
+  ov.innerHTML=
+   '<div class="tbp-head"><button type="button" class="tbp-back" id="tbPayBack">← ফিরে যাও</button><span>Auto payment</span></div>'+
+   '<div class="tbp-wrap">'+
+     '<div class="tbp-sum" id="tbPaySum"></div>'+
+     '<div id="tbPayOpts">'+
+       '<button type="button" class="tbp-opt" data-method="bKash"><span class="tbp-badge" style="background:#e2136e">bKash</span>bKash</button>'+
+       '<button type="button" class="tbp-opt" data-method="Nagad"><span class="tbp-badge" style="background:#f97316">নগদ</span>Nagad</button>'+
+       '<button type="button" class="tbp-opt" data-method="Rocket"><span class="tbp-badge" style="background:#7c3aed">রকেট</span>Rocket</button>'+
+       '<button type="button" class="tbp-opt" data-method="Wallet"><span class="tbp-badge" style="background:#f59e0b">ওয়ালেট</span>Wallet (ব্যালেন্স ৳0)</button>'+
+     '</div>'+
+     '<div id="tbPink"></div>'+
+   '</div>';
+  document.body.appendChild(ov);
+
+  var pop=document.createElement('div'); pop.id='tbPopup';
+  pop.innerHTML='<div class="tbp-card"><h3>পেমেন্ট অপশন নির্বাচন করুন</h3>'+
+    '<button type="button" class="tbp-bigbtn" id="tbSendBtn"></button>'+
+    '<button type="button" class="tbp-ghost" id="tbPopClose">বন্ধ করো</button></div>';
+  document.body.appendChild(pop);
+
+  var warn=document.createElement('div'); warn.id='tbWarn';
+  warn.innerHTML='<div class="tbp-card"><h3>নাম পাওয়া যায়নি</h3>'+
+    '<p style="margin-bottom:16px;line-height:1.7">UID ঠিক আছে কিনা ভালো করে দেখো। ভুল UID-তে ডায়মন্ড গেলে ফেরত পাওয়া যাবে না।</p>'+
+    '<button type="button" class="tbp-bigbtn" id="tbWarnRetry">আবার নাম খোঁজো</button>'+
+    '<button type="button" class="tbp-ghost" id="tbWarnGo">UID ঠিক আছে, নাম ছাড়াই এগিয়ে যাও</button>'+
+    '<button type="button" class="tbp-ghost" id="tbWarnCancel">বাতিল</button></div>';
+  document.body.appendChild(warn);
+
+  var ctx=null, method='', methodNum='';
+  var DIAL={bKash:'*247#',Nagad:'*167#',Rocket:'*322#'};
+  function openPay(c){
+    ctx=c; method='';
+    $('tbPink').className=''; $('tbPink').innerHTML='';
+    $('tbPayOpts').style.display='block';
+    $('tbPaySum').innerHTML='প্যাক: <b>'+esc(c.pack)+'</b><br>UID: <b>'+esc(c.uid)+'</b>'+
+      (c.playerName?'<br>নাম: <b>'+esc(c.playerName)+'</b>':'')+
+      '<br>টাকা: <span class="tbp-amt">৳'+esc(c.price)+'</span>';
+    ov.classList.add('show'); document.body.style.overflow='hidden'; ov.scrollTop=0;
+  }
+  window.__tbOpenPay=openPay;
+  function closePay(){ov.classList.remove('show');pop.classList.remove('show');document.body.style.overflow='';}
+  $('tbPayBack').onclick=closePay;
+  $('tbPopClose').onclick=function(){pop.classList.remove('show')};
+
+  ov.querySelectorAll('.tbp-opt').forEach(function(b){
+    b.onclick=function(){
+      method=b.dataset.method;
+      var po=(window.__tbSettings&&window.__tbSettings.payOptions)||{};
+      methodNum=(po[method]&&po[method].number)||'';
+      if(method==='Wallet'){toast('ওয়ালেটে টাকা নেই (৳0)। bKash/Nagad/Rocket-এ পেমেন্ট করো।');return;}
+      $('tbSendBtn').textContent=method+' সেন্ড মানি';
+      $('tbSendBtn').style.background=method==='Nagad'?'#f97316':(method==='Rocket'?'#7c3aed':'#e2136e');
+      pop.classList.add('show');
+    };
+  });
+  $('tbSendBtn').onclick=function(){
+    pop.classList.remove('show');
+    var n=methodNum?[methodNum,nums()[1]]:nums();
+    var pink=$('tbPink');
+    pink.innerHTML=
+      '<h3 style="color:#be185d;margin-bottom:8px">'+esc(method)+' সেন্ড মানি</h3>'+
+      '<p>টাকা পাঠাও: <span class="tbp-amt">৳'+esc(ctx.price)+'</span></p>'+
+      '<p style="margin-top:8px;line-height:1.8">'+(DIAL[method]?esc(DIAL[method])+' ডায়াল করে ':'')+'<b>Send Money</b> বেছে নিচের নম্বরে <b>৳'+esc(ctx.price)+'</b> পাঠাও। নিজের PIN শুধু নিজের অ্যাপে দাও।</p>'+
+      '<div class="tbp-num"><span>'+esc(n[0])+'</span><button type="button" class="tbp-copy" data-copy="'+esc(n[0])+'">কপি</button></div>'+
+      '<div class="tbp-num"><span>'+esc(n[1])+'</span><button type="button" class="tbp-copy" data-copy="'+esc(n[1])+'">কপি</button></div>'+
+      '<label style="font-weight:700">ট্রানজেকশন আইডি দিন</label>'+
+      '<input class="tbp-trx" id="tbTrx" type="text" autocomplete="off" maxlength="10" placeholder="10 অক্ষরের TrxID বসান">'+
+      '<button type="button" class="tbp-verify" id="tbVerify">ভেরিফাই</button>'+
+      '<button type="button" class="tbp-ghost" id="tbPinkBack" style="margin-top:10px">ফিরে যাও</button>';
+    $('tbPayOpts').style.display='none';
+    pink.className='show';
+    pink.querySelectorAll('[data-copy]').forEach(function(cb){
+      cb.onclick=function(){
+        var v=cb.getAttribute('data-copy');
+        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(v);
+        toast('নম্বর কপি হয়েছে: '+v);
+      };
+    });
+    $('tbPinkBack').onclick=function(){pink.className='';pink.innerHTML='';$('tbPayOpts').style.display='block';};
+    $('tbVerify').onclick=verify;
+    var ti=$('tbTrx'); if(ti) ti.focus();
+  };
+
+  window.__tbPayMethod=function(m,num){
+    method=m; methodNum=num||'';
+    $('tbSendBtn').textContent=m+' সেন্ড মানি';
+    $('tbSendBtn').style.background='#e2136e';
+    pop.classList.add('show');
+  };
+  function verify(){
+    var trx=($('tbTrx').value||'').trim().toUpperCase();
+    if(typeof __validTrx==='function'&&!__validTrx(trx)){toast('সঠিক ১০ অক্ষরের ট্রানজেকশন আইডি দিন');return;}
+    var local=[]; try{local=JSON.parse(localStorage.getItem('tbOrders')||'[]')}catch(e){}
+    if(local.some(function(o){return o.trxId===trx})){toast('এই ট্রানজেকশন আইডি আগেই ব্যবহার হয়েছে');return;}
+    var btn=$('tbVerify'); btn.disabled=true; btn.textContent='যাচাই হচ্ছে...';
+    function done(){
+      btn.disabled=false; btn.textContent='ভেরিফাই';
+      var ok=window.__submitOrder(ctx.pack,ctx.price,method+' Send Money',ctx.uid,trx,toast,ctx.playerName||'');
+      if(ok) closePay();
+    }
+    // Firebase duplicate check (best effort, 6s cap)
+    var finished=false;
+    function finish(dup){
+      if(finished) return; finished=true;
+      if(dup){btn.disabled=false;btn.textContent='ভেরিফাই';toast('এই ট্রানজেকশন আইডি আগেই ব্যবহার হয়েছে');return;}
+      done();
+    }
+    setTimeout(function(){finish(false)},6000);
+    if(window.__initFb){
+      __initFb().then(function(ok){
+        if(ok&&window.__db){
+          __db.ref('shoppingTopperOrders').orderByChild('trxId').equalTo(trx).once('value')
+            .then(function(snap){finish(!!snap.val())})
+            .catch(function(){finish(false)});
+        } else finish(false);
+      }).catch(function(){finish(false)});
+    } else finish(false);
+  }
+
+  // ---- Buy Now interception ----
+  var pendingCtx=null, pendingPn=null;
+  $('tbWarnCancel').onclick=function(){warn.classList.remove('show')};
+  $('tbWarnGo').onclick=function(){warn.classList.remove('show');if(pendingCtx)openPay(pendingCtx);};
+  $('tbWarnRetry').onclick=function(){
+    warn.classList.remove('show');
+    if(pendingCtx) window.__tbCheckUid(pendingCtx.uid,pendingPn).then(function(ok){
+      if(ok){pendingCtx.playerName=state.name;openPay(pendingCtx);}
+      else warn.classList.add('show');
+    });
+  };
+  views.forEach(function(v){
+    var buy=$(v.buy); if(!buy) return;
+    buy.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+      var view=$(v.view);
+      var pk=view?view.querySelector('.pk.on'):null;
+      if(!pk){toast('আগে একটি রিচার্জ প্যাকেজ সিলেক্ট করুন');return;}
+      var inp=$(v.inp), uid=inp?inp.value.trim():'';
+      if(uid.length<6){toast('সঠিক প্লেয়ার আইডি দিন');if(inp)inp.focus();return;}
+      var c={pack:pk.dataset.name,price:+pk.dataset.price,uid:uid,playerName:''};
+      if(state.uid===uid&&state.status==='ok'&&state.name){c.playerName=state.name;openPay(c);return;}
+      toast('নাম খুঁজছি... একটু দাঁড়াও');
+      window.__tbCheckUid(uid,$(v.pn)).then(function(ok){
+        if(ok){c.playerName=state.name;openPay(c);}
+        else{pendingCtx=c;pendingPn=$(v.pn);warn.classList.add('show');}
+      });
+    },true);
+  });
+})();
+</script>
+
+<script>
+// v6 Admin extra: প্যাক যোগ/আমার প্যাক, পেমেন্ট অপশন, নতুন পেমেন্ট (Shopping Topup admin-এর মতো)
+(function(){
+  function $(id){return document.getElementById(id)}
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function toast(m){if(window.__tbToast)window.__tbToast(m)}
+  function bnNum(v){return parseInt(String(v||'').replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}).replace(/\D/g,''),10)}
+  function settings(){if(!window.__tbSettings)window.__tbSettings={};return window.__tbSettings}
+  function save(){
+    var st=settings();
+    try{localStorage.setItem('tbSettings',JSON.stringify(st))}catch(e){}
+    if(window.__initFb)__initFb().then(function(ok){
+      if(ok&&window.__db)__db.ref('shoppingTopperSettings/topperBusiness').set(st).catch(function(){});
+    });
+  }
+  var CAT_GRID={'ff-likes':'pkGrid','uid-topup':'uidPkGrid'};
+  var GEN_TITLE={'WEEKLY / MONTHLY':'weekly-monthly','WEEKLY LITE':'weekly-lite','LEVEL UP PASS':'level-up-pass','INDONESIA SERVER':'indonesia-server'};
+  var CAT_NAME={'uid-topup':'UID Topup (BD)','ff-likes':'FF Likes','weekly-monthly':'Weekly/Monthly','weekly-lite':'Weekly Lite','level-up-pass':'Level Up Pass','indonesia-server':'Indonesia Server'};
+
+  function packBtn(cp,grid){
+    var b=document.createElement('button');
+    b.type='button';b.className='pk';b.dataset.name=cp.name;b.dataset.price=cp.price;b.dataset.customId=cp.id;
+    var sp=document.createElement('span');sp.textContent=cp.name;
+    var bd=document.createElement('b');bd.textContent='BDT '+cp.price;
+    b.appendChild(sp);b.appendChild(bd);
+    b.onclick=function(){
+      grid.querySelectorAll('.pk').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      ['needAmt','uidNeed','genNeed'].forEach(function(id){var n=$(id);if(n)n.textContent=cp.price});
+    };
+    return b;
+  }
+  function renderCustomOnSite(){
+    var cps=settings().customPacks||[];
+    document.querySelectorAll('[data-custom-id]').forEach(function(el){el.remove()});
+    cps.forEach(function(cp){
+      var gid=CAT_GRID[cp.category];
+      if(gid){var g=$(gid);if(g)g.appendChild(packBtn(cp,g));}
+    });
+    // generic view: append packs of currently shown category
+    var title=$('genTitle')?$('genTitle').textContent.trim():'';
+    var cat=GEN_TITLE[title], grid=$('genPkGrid');
+    if(cat&&grid){
+      cps.filter(function(cp){return cp.category===cat}).forEach(function(cp){
+        if(!grid.querySelector('[data-custom-id="'+cp.id+'"]'))grid.appendChild(packBtn(cp,grid));
+      });
+    }
+  }
+  window.__tbRenderCustom=renderCustomOnSite;
+  var genGrid=$('genPkGrid');
+  if(genGrid&&window.MutationObserver){
+    var mo=new MutationObserver(function(){
+      var title=$('genTitle')?$('genTitle').textContent.trim():'';
+      var cat=GEN_TITLE[title];if(!cat)return;
+      (settings().customPacks||[]).filter(function(cp){return cp.category===cat}).forEach(function(cp){
+        if(!genGrid.querySelector('[data-custom-id="'+cp.id+'"]'))genGrid.appendChild(packBtn(cp,genGrid));
+      });
+    });
+    mo.observe(genGrid,{childList:true});
+  }
+
+  function renderCustomAdmin(){
+    var box=$('admCustomPacks');if(!box)return;
+    var cps=settings().customPacks||[];
+    box.innerHTML=cps.length?'':'কোনো প্যাক যোগ করা হয়নি।';
+    cps.forEach(function(cp){
+      var row=document.createElement('div');row.className='adm-row';
+      row.innerHTML='<b>'+esc(cp.name)+'</b> — ৳'+esc(cp.price)+' ('+esc(CAT_NAME[cp.category]||cp.category)+')<br>';
+      var nameIn=document.createElement('input');nameIn.className='inp';nameIn.value=cp.name;nameIn.style.marginTop='8px';
+      var priceIn=document.createElement('input');priceIn.className='inp';priceIn.value=cp.price;priceIn.inputMode='numeric';priceIn.style.marginTop='8px';
+      var saveB=document.createElement('button');saveB.type='button';saveB.className='btn';saveB.textContent='সেভ করো';
+      saveB.onclick=function(){
+        var nm=nameIn.value.trim(),pr=bnNum(priceIn.value);
+        if(!nm||!pr){toast('নাম ও ঠিক দাম বসাও।');return;}
+        cp.name=nm;cp.price=pr;save();renderCustomOnSite();renderCustomAdmin();toast('প্যাক সেভ হয়েছে।');
+      };
+      var delB=document.createElement('button');delB.type='button';delB.className='btn';delB.textContent='মুছে ফেলো';
+      delB.onclick=function(){
+        settings().customPacks=(settings().customPacks||[]).filter(function(x){return x.id!==cp.id});
+        save();renderCustomOnSite();renderCustomAdmin();toast('প্যাক মুছে ফেলা হয়েছে।');
+      };
+      row.appendChild(nameIn);row.appendChild(priceIn);row.appendChild(saveB);row.appendChild(delB);
+      box.appendChild(row);
+    });
+  }
+
+  var DEF_PAY={bKash:{name:'bKash',number:'01301193665'},Nagad:{name:'Nagad',number:'01301193665'},
+    Rocket:{name:'Rocket',number:'01301193665'},Wallet:{name:'Wallet Pay'},Instant:{name:'Instant Pay'}};
+  function payOpts(){
+    var st=settings();st.payOptions=st.payOptions||{};
+    Object.keys(DEF_PAY).forEach(function(k){if(!st.payOptions[k])st.payOptions[k]=Object.assign({},DEF_PAY[k])});
+    return st.payOptions;
+  }
+  function applyPayOpts(){
+    var po=payOpts();
+    // step-3 Wallet/Instant labels
+    document.querySelectorAll('.po').forEach(function(el){
+      var ft=el.querySelector('.pft');if(!ft)return;
+      if(el.dataset.pay==='Wallet Pay')ft.textContent=po.Wallet.name;
+      if(el.dataset.pay==='Instant Pay')ft.textContent=po.Instant.name;
+    });
+    // Auto payment options labels + custom payments
+    var opts=$('tbPayOpts');
+    if(opts){
+      opts.querySelectorAll('.tbp-opt[data-method]').forEach(function(b){
+        var m=b.dataset.method;
+        if(po[m]&&!b.dataset.customPay){
+          var badge=b.querySelector('.tbp-badge');
+          b.childNodes[b.childNodes.length-1].textContent=(m==='Wallet'?po[m].name+' (ব্যালেন্স ৳0)':po[m].name);
+          if(badge&&m!=='Wallet')badge.textContent=po[m].name;
+        }
+      });
+      opts.querySelectorAll('[data-custom-pay]').forEach(function(el){el.remove()});
+      (settings().customPays||[]).forEach(function(cp){
+        var b=document.createElement('button');
+        b.type='button';b.className='tbp-opt';b.dataset.method=cp.name;b.dataset.customPay=cp.id;
+        b.innerHTML='<span class="tbp-badge" style="background:#0ea5e9">'+esc(cp.name)+'</span>'+esc(cp.name);
+        b.onclick=function(){if(window.__tbPayMethod)window.__tbPayMethod(cp.name,cp.number)};
+        opts.appendChild(b);
+      });
+    }
+  }
+  window.__tbApplyPayOpts=applyPayOpts;
+
+  function renderPayAdmin(){
+    var box=$('admPayOpts');if(!box)return;
+    var po=payOpts();box.innerHTML='';
+    [['bKash',true],['Nagad',true],['Rocket',true],['Wallet',false],['Instant',false]].forEach(function(pair){
+      var key=pair[0],hasNum=pair[1];
+      var row=document.createElement('div');row.className='adm-row';
+      row.innerHTML='<b>'+esc(key)+'</b>';
+      var nameIn=document.createElement('input');nameIn.className='inp';nameIn.value=po[key].name||key;nameIn.style.marginTop='8px';
+      nameIn.placeholder='নাম';
+      row.appendChild(nameIn);
+      var numIn=null;
+      if(hasNum){
+        numIn=document.createElement('input');numIn.className='inp';numIn.value=po[key].number||'';
+        numIn.inputMode='numeric';numIn.style.marginTop='8px';numIn.placeholder='নম্বর';
+        row.appendChild(numIn);
+      }
+      var saveB=document.createElement('button');saveB.type='button';saveB.className='btn';saveB.textContent='সেভ করো';
+      saveB.onclick=function(){
+        var nm=nameIn.value.trim();if(!nm){toast('নাম বসাও।');return;}
+        po[key].name=nm;
+        if(hasNum){
+          var num=numIn.value.trim().replace(/\D/g,'');
+          if(num.length!==11){toast('11 অঙ্কের ঠিক নম্বর বসাও।');return;}
+          po[key].number=num;
+          if(key==='bKash')settings().payNum1=num;
+        }
+        save();applyPayOpts();
+        if(window.__tbApplySettings)window.__tbApplySettings();
+        toast(key+' সেভ হয়েছে।');
+      };
+      row.appendChild(saveB);
+      box.appendChild(row);
+    });
+    var cbox=$('admCustomPays');
+    if(cbox){
+      cbox.innerHTML='';
+      (settings().customPays||[]).forEach(function(cp){
+        var row=document.createElement('div');row.className='adm-row';
+        row.innerHTML='<b>'+esc(cp.name)+'</b> — '+esc(cp.number)+'<br>';
+        var delB=document.createElement('button');delB.type='button';delB.className='btn';delB.textContent='মুছে ফেলো';
+        delB.onclick=function(){
+          settings().customPays=(settings().customPays||[]).filter(function(x){return x.id!==cp.id});
+          save();applyPayOpts();renderPayAdmin();toast('পেমেন্ট মুছে ফেলা হয়েছে।');
+        };
+        row.appendChild(delB);cbox.appendChild(row);
+      });
+    }
+  }
+
+  var addPack=$('admAddPackBtn');
+  if(addPack)addPack.onclick=function(){
+    var nm=$('admNewPackName').value.trim(),pr=bnNum($('admNewPackPrice').value),cat=$('admNewPackCat').value;
+    if(!nm){toast('প্যাকের নাম বসাও।');return;}
+    if(!pr){toast('ঠিক দাম বসাও।');return;}
+    var st=settings();st.customPacks=st.customPacks||[];
+    st.customPacks.push({id:'cp'+Date.now(),name:nm,price:pr,category:cat});
+    save();renderCustomOnSite();renderCustomAdmin();
+    $('admNewPackName').value='';$('admNewPackPrice').value='';
+    toast('প্যাক যোগ হয়েছে: '+nm+' ৳'+pr);
+  };
+  var addPay=$('admAddPayBtn');
+  if(addPay)addPay.onclick=function(){
+    var nm=$('admNewPayName').value.trim(),num=$('admNewPayNum').value.trim().replace(/\D/g,'');
+    if(!nm){toast('পেমেন্টের নাম বসাও।');return;}
+    if(num.length!==11){toast('11 অঙ্কের ঠিক নম্বর বসাও।');return;}
+    var st=settings();st.customPays=st.customPays||[];
+    st.customPays.push({id:'pay'+Date.now(),name:nm,number:num});
+    save();applyPayOpts();renderPayAdmin();
+    $('admNewPayName').value='';$('admNewPayNum').value='';
+    toast('পেমেন্ট যোগ হয়েছে: '+nm);
+  };
+
+  function renderAll(){renderCustomOnSite();renderCustomAdmin();renderPayAdmin();applyPayOpts();}
+  window.__tbAdminExtraRender=renderAll;
+  renderAll();
+  setTimeout(renderAll,1800);
+  var dash=$('admDash');
+  if(dash&&window.MutationObserver){
+    new MutationObserver(function(){if(!dash.hidden)renderAll()}).observe(dash,{attributes:true,attributeFilter:['hidden']});
+  }
 })();
 </script>
 </body>
