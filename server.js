@@ -60,7 +60,7 @@ function serveFile(filePath, res) {
 
   res.setHeader('Content-Type', contentType);
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Cache-Control', contentType.indexOf('text/html')===0 ? 'no-cache, no-store, must-revalidate' : 'public, max-age=3600');
 
   const stream = fs.createReadStream(filePath);
   stream.on('error', () => {

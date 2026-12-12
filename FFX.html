@@ -811,7 +811,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved.</p>
+    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v3</b></p>
   </div>
 </footer>
 
@@ -1947,6 +1947,55 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast){
       }).catch(function(){});
     });
   }
+})();
+</script>
+<script>
+// v3 fallback router: cards must open even if an earlier script errors or popup covers screen
+(function(){
+  var GEN={'weekly-monthly':['WEEKLY / MONTHLY','WEEKLYMONTHLY.jpg',[['WEEKLY',155],['MONTHLY',745],['2x WEEKLY',310],['WEEKLY + MONTHLY',900]]],
+  'weekly-lite':['WEEKLY LITE','WEEKLY LITE.jpg',[['WEEKLY LITE',45]]],
+  'level-up-pass':['LEVEL UP PASS','LEVEL UP PASS.jpg',[['LEVEL UP PASS',175]]],
+  'indonesia-server':['INDONESIA SERVER','INDONESIA SERVER.jpg',[['INDONESIA 100 Diamond',90],['INDONESIA 200 Diamond',180],['INDONESIA 300 Diamond',270],['INDONESIA 500 Diamond',450],['INDONESIA 1000 Diamond',900]]]};
+  function show(key){
+    var map={'ff-likes':'ffView','uid-topup':'uidView','admin':'adminView'};
+    var target=GEN[key]?'genView':(map[key]||'homeView');
+    ['homeView','ffView','uidView','genView','adminView'].forEach(function(id){
+      var el=document.getElementById(id); if(el) el.hidden=(id!==target);
+    });
+    var f=document.getElementById('siteFooter'); if(f) f.hidden=(target!=='homeView');
+    var pop=document.getElementById('pop'); if(pop) pop.classList.remove('show');
+    document.body.style.overflow='';
+    if(GEN[key]){
+      var grid=document.getElementById('genPkGrid');
+      document.getElementById('genTitle').textContent=GEN[key][0];
+      var im=document.getElementById('genImg'); im.src=GEN[key][1]; im.alt=GEN[key][0];
+      if(grid && grid.dataset.tbKey!==key && !window.__tbProducts){grid.innerHTML='';grid.dataset.tbKey=key;
+        GEN[key][2].forEach(function(pk){
+          var b=document.createElement('button');b.type='button';b.className='pk';
+          b.dataset.name=pk[0];b.dataset.price=pk[1];
+          b.innerHTML='<span></span><b></b>';b.children[0].textContent=pk[0];b.children[1].textContent='BDT '+pk[1];
+          b.onclick=function(){grid.querySelectorAll('.pk').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+            var n=document.getElementById('genNeed'); if(n)n.textContent=pk[1];};
+          grid.appendChild(b);
+        });
+      }
+    }
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a.card[data-open]'):null;
+    if(!a) return;
+    e.preventDefault();
+    var key=a.getAttribute('data-open');
+    if(location.hash!=='#'+key){ history.pushState(null,'','#'+key); }
+    show(key);
+    setTimeout(function(){var g=document.getElementById('genPkGrid');if(g)g.dataset.tbKey=key;show(key);},120);
+  },true);
+  window.addEventListener('hashchange',function(){
+    var key=(location.hash||'').replace('#','');
+    if(GEN[key]||key==='ff-likes'||key==='uid-topup'||key==='admin') show(key);
+    else if(!key) show('');
+  });
 })();
 </script>
 </body>
