@@ -811,7 +811,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v3</b></p>
+    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v4</b></p>
   </div>
 </footer>
 
@@ -1498,7 +1498,7 @@ if (window.location.protocol.indexOf('http') === 0) {
     var im=document.getElementById('genImg'); im.src=p.img; im.alt=p.title;
     sel={name:'',price:0,pay:sel.pay||'Wallet Pay'}; upd();
     grid.innerHTML='';
-    var ov=(window.__tbSettings&&window.__tbSettings.packOverrides)||{};
+    var ov=(key==='indonesia-server')?{}:((window.__tbSettings&&window.__tbSettings.packOverrides)||{});
     p.packs.forEach(function(pk){
       var o=ov[pk[0]]||{};
       var nm=o.name||pk[0], pr=(o.price!=null?o.price:pk[1]);
@@ -1836,7 +1836,7 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast){
     Object.keys(prods).forEach(function(k){
       prods[k].packs.forEach(function(pk){
         if(!seen[pk[0]]){seen[pk[0]]=1;
-          var o=(settings.packOverrides||{})[pk[0]]||{};
+          var o=(k==='indonesia-server')?{}:((settings.packOverrides||{})[pk[0]]||{});
           list.push({orig:pk[0],name:o.name||pk[0],price:(o.price!=null?o.price:pk[1])});}
       });
     });
@@ -1950,7 +1950,7 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast){
 })();
 </script>
 <script>
-// v3 fallback router: cards must open even if an earlier script errors or popup covers screen
+// v4 fallback router: cards must open even if an earlier script errors or popup covers screen
 (function(){
   var GEN={'weekly-monthly':['WEEKLY / MONTHLY','WEEKLYMONTHLY.jpg',[['WEEKLY',155],['MONTHLY',745],['2x WEEKLY',310],['WEEKLY + MONTHLY',900]]],
   'weekly-lite':['WEEKLY LITE','WEEKLY LITE.jpg',[['WEEKLY LITE',45]]],
