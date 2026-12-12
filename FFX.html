@@ -850,7 +850,7 @@ html,body,.pk,.po,.btn,.pay,.q,.card,.nav a,.pv-back{touch-action:manipulation}
         <span><small>GET IT ON</small><b>Google Play</b></span>
       </a>
     </section>
-    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v7</b></p>
+    <p class="copy">© <span data-site-name>Topper Business</span>. All rights reserved. <b>v8</b></p>
   </div>
 </footer>
 
@@ -2155,6 +2155,26 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
    '.tbp-verify{width:100%;height:54px;border:0;border-radius:14px;background:#dc2626;color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}'+'.tbp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}'+'.tbp-box{flex-direction:column;justify-content:center;text-align:center;margin-bottom:0;padding:22px 10px;font-size:18px}'+'.tbp-box .tbp-badge{width:64px;height:64px;font-size:15px;border-radius:18px}'+'.tbp-opt.sel{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.25)}'+'.tbp-paybtn{width:100%;height:58px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-size:19px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}';
   document.head.appendChild(css);
 
+  var css2=document.createElement('style');
+  css2.textContent=
+   '#tbPink{display:none;background:transparent;border:0;padding:0}'+
+   '.tbx-white{background:#fff;border-radius:22px;padding:22px;margin-bottom:14px;text-align:center;box-shadow:0 4px 16px rgba(20,40,90,.06)}'+
+   '.tbx-logo{font-size:38px;font-weight:900;letter-spacing:.5px}'+
+   '.tbx-auto{display:flex;align-items:center;gap:16px;text-align:left;font-size:24px;font-weight:700;color:#64748b;padding:18px 22px}'+
+   '.tbx-auto-ic{width:64px;height:64px;border:1.5px solid #e2e8f0;border-radius:50%;display:grid;place-items:center;font-size:28px;flex-shrink:0}'+
+   '.tbx-amt{text-align:left;font-size:30px;font-weight:800;color:#64748b;padding:20px 22px}'+
+   '.tbx-box{border-radius:22px;padding:26px 22px;color:#fff}'+
+   '.tbx-box h3{text-align:center;font-size:26px;margin:6px 0 20px;color:#fff}'+
+   '.tbx-box .tbp-trx{height:64px;border:0;border-radius:16px;font-size:19px;margin:0 0 22px;background:#fff}'+
+   '.tbx-li{display:flex;gap:12px;font-size:19px;line-height:1.65;padding:16px 2px;border-top:1px solid rgba(255,255,255,.25)}'+
+   '.tbx-li:first-of-type{border-top:0}'+
+   '.tbx-dot{flex-shrink:0}'+
+   '.tbx-yellow{color:#fde047;font-weight:800}'+
+   '.tbx-copy{display:inline-block;margin-top:10px;background:rgba(0,0,0,.28);color:#fff;border:0;border-radius:12px;padding:10px 22px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit}'+
+   '.tbx-verify{width:100%;height:60px;border:0;border-radius:16px;background:rgba(0,0,0,.30);color:#fff;font-size:20px;font-weight:900;cursor:pointer;font-family:inherit;margin-top:18px}'+
+   '.tbx-back{width:100%;height:52px;border:0;border-radius:16px;background:#fff;color:#334155;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:12px}';
+  document.head.appendChild(css2);
+
   var ov=document.createElement('div'); ov.id='tbPay';
   ov.innerHTML=
    '<div class="tbp-head"><button type="button" class="tbp-back" id="tbPayBack">← ফিরে যাও</button><span>Topper Business</span></div>'+
@@ -2236,16 +2256,24 @@ window.__submitOrder=function(pack,price,pay,uid,trx,toast,playerName){
     pop.classList.remove('show');
     var n=methodNum?[methodNum,nums()[1]]:nums();
     var pink=$('tbPink');
+    var BRAND={bKash:{color:'#e2136e',logo:'bKash',name:'BKASH',dial:'*247#'},Nagad:{color:'#e4002b',logo:'নগদ',name:'NAGAD',dial:'*167#'},Rocket:{color:'#7c3aed',logo:'রকেট',name:'ROCKET',dial:'*322#'}};
+    var br=BRAND[method]||{color:'#e2136e',logo:esc(method),name:esc(method).toUpperCase(),dial:DIAL[method]||''};
     pink.innerHTML=
-      '<h3 style="color:#be185d;margin-bottom:8px">'+esc(method)+' Personal — Send Money</h3>'+
-      '<p>টাকা পাঠাও: <span class="tbp-amt">৳'+esc(ctx.price)+'</span></p>'+
-      '<p style="margin-top:8px;line-height:1.8">'+(DIAL[method]?esc(DIAL[method])+' ডায়াল করে ':'')+'<b>Send Money</b> বেছে নিচের নম্বরে <b>৳'+esc(ctx.price)+'</b> পাঠাও। নিজের PIN শুধু নিজের অ্যাপে দাও।</p>'+
-      '<div class="tbp-num"><span>'+esc(n[0])+'</span><button type="button" class="tbp-copy" data-copy="'+esc(n[0])+'">কপি</button></div>'+
-      '<div class="tbp-num"><span>'+esc(n[1])+'</span><button type="button" class="tbp-copy" data-copy="'+esc(n[1])+'">কপি</button></div>'+
-      '<label style="font-weight:700">ট্রানজেকশন আইডি দিন</label>'+
-      '<input class="tbp-trx" id="tbTrx" type="text" autocomplete="off" maxlength="10" placeholder="10 অক্ষরের TrxID বসান">'+
-      '<button type="button" class="tbp-verify" id="tbVerify">ভেরিফাই</button>'+
-      '<button type="button" class="tbp-ghost" id="tbPinkBack" style="margin-top:10px">ফিরে যাও</button>';
+      '<div class="tbx-white"><div class="tbx-logo" style="color:'+br.color+'">'+br.logo+'</div></div>'+
+      '<div class="tbx-white tbx-auto"><span class="tbx-auto-ic">💳</span><span>Auto payment</span></div>'+
+      '<div class="tbx-white tbx-amt">৳ '+esc(ctx.price)+'</div>'+
+      '<div class="tbx-box" style="background:'+br.color+'">'+
+      '<h3>ট্রানজেকশন আইডি দিন</h3>'+
+      '<input class="tbp-trx" id="tbTrx" type="text" autocomplete="off" maxlength="10" placeholder="ট্রানজেকশন আইডি দিন">'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>'+esc(br.dial)+' ডায়াল করে আপনার '+br.name+' মোবাইল মেনুতে যান অথবা '+br.name+' অ্যাপে যান।</span></div>'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>Send Money -এ ক্লিক করুন।</span></div>'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>এই নম্বরে টাকা পাঠান। <span class="tbx-yellow">'+esc(n[0])+'</span><br><button type="button" class="tbx-copy" data-copy="'+esc(n[0])+'">⧉ কপি</button></span></div>'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>অথবা এই নম্বরে টাকা পাঠান। <span class="tbx-yellow">'+esc(n[1])+'</span><br><button type="button" class="tbx-copy" data-copy="'+esc(n[1])+'">⧉ কপি</button></span></div>'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>টাকার পরিমাণঃ <span class="tbx-yellow">'+esc(ctx.price)+'</span></span></div>'+
+      '<div class="tbx-li"><span class="tbx-dot">•</span><span>নিশ্চিত করে এখন আপনার '+br.name+' মোবাইল মেনু PIN লিখুন।</span></div>'+
+      '<button type="button" class="tbx-verify" id="tbVerify">ভেরিফাই</button>'+
+      '</div>'+
+      '<button type="button" class="tbx-back" id="tbPinkBack">ফিরে যাও</button>';
     $('tbPayOpts').style.display='none';
     pink.className='show';
     pink.querySelectorAll('[data-copy]').forEach(function(cb){
